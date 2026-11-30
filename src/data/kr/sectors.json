@@ -1,0 +1,772 @@
+{
+  "source": "ENR 2.1 CTA, effective 2023-11-29",
+  "status": "DRAFT — geometry not validated; NOT FOR NAVIGATION",
+  "groups": [
+    {
+      "id": "west-sea",
+      "name": "West-sea",
+      "name_ko": "서해",
+      "color": "#4D9AFF",
+      "polygons_latlon": [
+        [
+          [
+            38.0,
+            124.0
+          ],
+          [
+            38.0,
+            124.85
+          ],
+          [
+            38.3388889,
+            127.6644444
+          ],
+          [
+            37.0361111,
+            127.6644444
+          ],
+          [
+            36.9711111,
+            127.5608333
+          ],
+          [
+            37.1194444,
+            127.2311111
+          ],
+          [
+            37.0838889,
+            126.9375
+          ],
+          [
+            36.9472222,
+            125.8061111
+          ],
+          [
+            36.9086111,
+            125.6
+          ],
+          [
+            36.3333333,
+            125.6
+          ],
+          [
+            36.3333333,
+            124.0
+          ],
+          [
+            38.0,
+            124.0
+          ]
+        ]
+      ],
+      "subsectors": [
+        {
+          "id": "west-sea-low",
+          "name": "West-sea Low Sector",
+          "lower_limit": "1000 ft AGL",
+          "upper_limit": "FL295",
+          "primary_frequencies_mhz": [
+            "128.70",
+            "270.50"
+          ],
+          "vertical_note": ""
+        },
+        {
+          "id": "west-sea-high",
+          "name": "West-sea High Sector",
+          "lower_limit": "FL295",
+          "upper_limit": "FL600",
+          "primary_frequencies_mhz": [
+            "132.80",
+            "290.60"
+          ],
+          "vertical_note": ""
+        }
+      ],
+      "geometry_status": "review_required",
+      "geometry_note": "2023 ENR 2.1 기반 개발용 초안. NLL/MDL 경계 일부는 도식적 연결이며 실제 경계가 아님."
+    },
+    {
+      "id": "east-sea",
+      "name": "East-sea",
+      "name_ko": "동해",
+      "color": "#34C6BC",
+      "polygons_latlon": [
+        [
+          [
+            38.3388889,
+            127.6644444
+          ],
+          [
+            38.6333333,
+            128.3666667
+          ],
+          [
+            38.6333333,
+            129.8475
+          ],
+          [
+            37.1194444,
+            129.8475
+          ],
+          [
+            36.3363889,
+            129.8477778
+          ],
+          [
+            37.1194444,
+            128.6811111
+          ],
+          [
+            37.1194444,
+            127.8477778
+          ],
+          [
+            37.1194444,
+            127.8477778
+          ],
+          [
+            37.1111111,
+            127.6644444
+          ],
+          [
+            38.3388889,
+            127.6644444
+          ]
+        ],
+        [
+          [
+            38.6333333,
+            129.8475
+          ],
+          [
+            38.6333333,
+            133.65
+          ],
+          [
+            38.0,
+            133.0
+          ],
+          [
+            37.5,
+            133.0
+          ],
+          [
+            37.3127778,
+            132.7363889
+          ],
+          [
+            36.3733333,
+            131.4283333
+          ],
+          [
+            36.175,
+            131.1675
+          ],
+          [
+            36.3363889,
+            129.8477778
+          ],
+          [
+            38.6333333,
+            129.8475
+          ]
+        ]
+      ],
+      "subsectors": [
+        {
+          "id": "east-sea-low",
+          "name": "East-sea Low Sector",
+          "lower_limit": "1000 ft AGL",
+          "upper_limit": "FL295",
+          "primary_frequencies_mhz": [
+            "134.175",
+            "272.40"
+          ],
+          "vertical_note": ""
+        },
+        {
+          "id": "east-sea",
+          "name": "East-sea Sector",
+          "lower_limit": "varies",
+          "upper_limit": "FL600",
+          "primary_frequencies_mhz": [
+            "122.250",
+            "263.350"
+          ],
+          "vertical_note": "Area 1: 1000ft AGL–FL600; Area 2: FL295–FL600."
+        }
+      ],
+      "geometry_status": "review_required",
+      "geometry_note": "2023 ENR 2.1 기반 개발용 초안. NLL/MDL 경계 일부는 도식적 연결이며 실제 경계가 아님."
+    },
+    {
+      "id": "daegu",
+      "name": "Daegu",
+      "name_ko": "대구",
+      "color": "#F2B84B",
+      "polygons_latlon": [
+        [
+          [
+            36.7386111,
+            127.1911111
+          ],
+          [
+            36.8383333,
+            127.3486111
+          ],
+          [
+            36.9711111,
+            127.5608333
+          ],
+          [
+            35.9036111,
+            129.0811111
+          ],
+          [
+            35.4116667,
+            129.1597222
+          ],
+          [
+            35.4116667,
+            130.17
+          ],
+          [
+            35.2088889,
+            129.8847222
+          ],
+          [
+            34.7886111,
+            129.3230556
+          ],
+          [
+            34.7230556,
+            129.2333333
+          ],
+          [
+            34.6666667,
+            129.1666667
+          ],
+          [
+            34.5030556,
+            129.0177778
+          ],
+          [
+            34.5030556,
+            128.4977778
+          ],
+          [
+            34.7652778,
+            128.4977778
+          ],
+          [
+            35.2102778,
+            128.4977778
+          ],
+          [
+            35.5030556,
+            127.8311111
+          ],
+          [
+            35.5177778,
+            127.8186111
+          ],
+          [
+            35.7530556,
+            127.6144444
+          ],
+          [
+            35.8636111,
+            127.6144444
+          ],
+          [
+            36.2030556,
+            127.6144444
+          ],
+          [
+            36.7386111,
+            127.1911111
+          ]
+        ]
+      ],
+      "subsectors": [
+        {
+          "id": "daegu",
+          "name": "Daegu Sector",
+          "lower_limit": "1000 ft AGL",
+          "upper_limit": "FL600",
+          "primary_frequencies_mhz": [
+            "125.375",
+            "234.15"
+          ],
+          "vertical_note": ""
+        }
+      ],
+      "geometry_status": "coordinate_transcription_unverified",
+      "geometry_note": "ENR 2.1 좌표를 변환한 개발용 초안이며 지도 대조 미완료."
+    },
+    {
+      "id": "pohang",
+      "name": "Pohang",
+      "name_ko": "포항",
+      "color": "#F28B50",
+      "polygons_latlon": [
+        [
+          [
+            36.9711111,
+            127.5608333
+          ],
+          [
+            37.0361111,
+            127.6644444
+          ],
+          [
+            37.1111111,
+            127.6644444
+          ],
+          [
+            37.1194444,
+            127.8477778
+          ],
+          [
+            37.1194444,
+            128.6811111
+          ],
+          [
+            36.3363889,
+            129.8477778
+          ],
+          [
+            36.175,
+            131.1675
+          ],
+          [
+            35.8238889,
+            130.7236111
+          ],
+          [
+            35.4116667,
+            130.17
+          ],
+          [
+            35.4116667,
+            129.1597222
+          ],
+          [
+            35.9036111,
+            129.0811111
+          ],
+          [
+            36.9711111,
+            127.5608333
+          ]
+        ]
+      ],
+      "subsectors": [
+        {
+          "id": "pohang",
+          "name": "Pohang Sector",
+          "lower_limit": "1000 ft AGL",
+          "upper_limit": "FL600",
+          "primary_frequencies_mhz": [
+            "120.575",
+            "254.70"
+          ],
+          "vertical_note": ""
+        }
+      ],
+      "geometry_status": "coordinate_transcription_unverified",
+      "geometry_note": "ENR 2.1 좌표를 변환한 개발용 초안이며 지도 대조 미완료."
+    },
+    {
+      "id": "south-sea",
+      "name": "South-sea",
+      "name_ko": "남해",
+      "color": "#65C86F",
+      "polygons_latlon": [
+        [
+          [
+            35.5030556,
+            127.8311111
+          ],
+          [
+            35.2102778,
+            128.4977778
+          ],
+          [
+            34.5030556,
+            128.4977778
+          ],
+          [
+            34.5030556,
+            129.0177778
+          ],
+          [
+            33.7538889,
+            128.4516667
+          ],
+          [
+            33.6255556,
+            127.3313889
+          ],
+          [
+            33.9144444,
+            127.3313889
+          ],
+          [
+            34.2533333,
+            127.3313889
+          ],
+          [
+            35.1530556,
+            127.3144444
+          ],
+          [
+            35.2197222,
+            127.6477778
+          ],
+          [
+            35.5030556,
+            127.8311111
+          ]
+        ]
+      ],
+      "subsectors": [
+        {
+          "id": "south-sea",
+          "name": "South-sea Sector",
+          "lower_limit": "1000 ft AGL",
+          "upper_limit": "FL600",
+          "primary_frequencies_mhz": [
+            "128.175",
+            "335.50"
+          ],
+          "vertical_note": ""
+        }
+      ],
+      "geometry_status": "coordinate_transcription_unverified",
+      "geometry_note": "ENR 2.1 좌표를 변환한 개발용 초안이며 지도 대조 미완료."
+    },
+    {
+      "id": "gunsan",
+      "name": "Gunsan",
+      "name_ko": "군산",
+      "color": "#A58CFA",
+      "polygons_latlon": [
+        [
+          [
+            36.3333333,
+            124.0
+          ],
+          [
+            36.3333333,
+            125.6
+          ],
+          [
+            36.9086111,
+            125.6
+          ],
+          [
+            36.9472222,
+            125.8061111
+          ],
+          [
+            37.0838889,
+            126.9375
+          ],
+          [
+            37.1194444,
+            127.2311111
+          ],
+          [
+            36.9711111,
+            127.5608333
+          ],
+          [
+            36.8383333,
+            127.3486111
+          ],
+          [
+            36.7386111,
+            127.1911111
+          ],
+          [
+            36.2030556,
+            127.6144444
+          ],
+          [
+            35.7530556,
+            127.6144444
+          ],
+          [
+            35.5030556,
+            127.8311111
+          ],
+          [
+            35.5030556,
+            126.6397222
+          ],
+          [
+            35.5030556,
+            124.0
+          ],
+          [
+            36.3333333,
+            124.0
+          ]
+        ]
+      ],
+      "subsectors": [
+        {
+          "id": "gunsan-low",
+          "name": "Gunsan Low Sector",
+          "lower_limit": "1000 ft AGL",
+          "upper_limit": "FL255",
+          "primary_frequencies_mhz": [
+            "126.175",
+            "317.85"
+          ],
+          "vertical_note": ""
+        },
+        {
+          "id": "gunsan-high",
+          "name": "Gunsan High Sector",
+          "lower_limit": "FL255",
+          "upper_limit": "FL600",
+          "primary_frequencies_mhz": [
+            "132.15",
+            "263.15"
+          ],
+          "vertical_note": ""
+        }
+      ],
+      "geometry_status": "coordinate_transcription_unverified",
+      "geometry_note": "ENR 2.1 좌표를 변환한 개발용 초안이며 지도 대조 미완료."
+    },
+    {
+      "id": "gwangju",
+      "name": "Gwangju",
+      "name_ko": "광주",
+      "color": "#F07FA5",
+      "polygons_latlon": [
+        [
+          [
+            35.5030556,
+            124.0
+          ],
+          [
+            35.5030556,
+            127.8311111
+          ],
+          [
+            35.2197222,
+            127.6477778
+          ],
+          [
+            35.1530556,
+            127.3144444
+          ],
+          [
+            34.2533333,
+            127.3313889
+          ],
+          [
+            34.0833333,
+            127.3313889
+          ],
+          [
+            33.8808333,
+            126.7325
+          ],
+          [
+            33.8416667,
+            126.5672222
+          ],
+          [
+            33.8416667,
+            124.0
+          ],
+          [
+            35.5030556,
+            124.0
+          ]
+        ]
+      ],
+      "subsectors": [
+        {
+          "id": "gwangju-low",
+          "name": "Gwangju Low Sector",
+          "lower_limit": "1000 ft AGL",
+          "upper_limit": "FL255",
+          "primary_frequencies_mhz": [
+            "120.725",
+            "263.90"
+          ],
+          "vertical_note": ""
+        },
+        {
+          "id": "gwangju-high",
+          "name": "Gwangju High Sector",
+          "lower_limit": "FL255",
+          "upper_limit": "FL600",
+          "primary_frequencies_mhz": [
+            "123.725",
+            "239.25"
+          ],
+          "vertical_note": ""
+        }
+      ],
+      "geometry_status": "coordinate_transcription_unverified",
+      "geometry_note": "ENR 2.1 좌표를 변환한 개발용 초안이며 지도 대조 미완료."
+    },
+    {
+      "id": "jeju-north",
+      "name": "Jeju North",
+      "name_ko": "제주 북부",
+      "color": "#B5D94B",
+      "polygons_latlon": [
+        [
+          [
+            33.8416667,
+            124.0
+          ],
+          [
+            33.8416667,
+            126.5672222
+          ],
+          [
+            33.8808333,
+            126.7325
+          ],
+          [
+            34.0833333,
+            127.3313889
+          ],
+          [
+            33.6255556,
+            127.3313889
+          ],
+          [
+            33.7538889,
+            128.4516667
+          ],
+          [
+            32.5,
+            127.5
+          ],
+          [
+            32.5,
+            126.8333333
+          ],
+          [
+            32.5397222,
+            126.26
+          ],
+          [
+            32.48,
+            125.9830556
+          ],
+          [
+            32.0413889,
+            124.0
+          ],
+          [
+            33.8416667,
+            124.0
+          ]
+        ]
+      ],
+      "subsectors": [
+        {
+          "id": "jeju-north",
+          "name": "Jeju North Sector",
+          "lower_limit": "1000 ft AGL",
+          "upper_limit": "FL600",
+          "primary_frequencies_mhz": [
+            "124.525",
+            "255.40"
+          ],
+          "vertical_note": ""
+        }
+      ],
+      "geometry_status": "coordinate_transcription_unverified",
+      "geometry_note": "ENR 2.1 좌표를 변환한 개발용 초안이며 지도 대조 미완료."
+    },
+    {
+      "id": "jeju-south",
+      "name": "Jeju South",
+      "name_ko": "제주 남부",
+      "color": "#D6C45A",
+      "polygons_latlon": [
+        [
+          [
+            32.0413889,
+            124.0
+          ],
+          [
+            32.48,
+            125.9830556
+          ],
+          [
+            32.5397222,
+            126.26
+          ],
+          [
+            32.5,
+            126.8333333
+          ],
+          [
+            30.0,
+            125.4166667
+          ],
+          [
+            30.0,
+            125.1983333
+          ],
+          [
+            30.0,
+            124.9533333
+          ],
+          [
+            30.0,
+            124.0
+          ],
+          [
+            31.61,
+            124.0
+          ],
+          [
+            32.0413889,
+            124.0
+          ]
+        ]
+      ],
+      "subsectors": [
+        {
+          "id": "jeju-south-low",
+          "name": "Jeju South Low Sector",
+          "lower_limit": "1000 ft AGL",
+          "upper_limit": "FL335",
+          "primary_frequencies_mhz": [
+            "125.725",
+            "232.95"
+          ],
+          "vertical_note": ""
+        },
+        {
+          "id": "jeju-south-high",
+          "name": "Jeju South High Sector",
+          "lower_limit": "FL335",
+          "upper_limit": "FL600",
+          "primary_frequencies_mhz": [
+            "133.425",
+            "234.35"
+          ],
+          "vertical_note": ""
+        }
+      ],
+      "geometry_status": "coordinate_transcription_unverified",
+      "geometry_note": "ENR 2.1 좌표를 변환한 개발용 초안이며 지도 대조 미완료."
+    }
+  ]
+}

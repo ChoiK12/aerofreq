@@ -6,6 +6,8 @@ import {
   ZoomControl,
   Marker,
   Polyline,
+  Polygon,
+  Pane,
   Tooltip,
   Popup,
   useMap,
@@ -18,17 +20,20 @@ import frequencies from './data/kr/frequencies.json';
 import vors from './data/kr/vors.json';
 import fixes from './data/kr/fixes.json';
 import airways from './data/kr/airways.json';
+import sectorData from './data/kr/sectors.json';
+import mdlData from './data/kr/mdl.geojson.json';
+import { refineNorthernSectorGroups } from './utils/sectorNorthBoundary';
 import './App.css';
 
 const initialLayers = [
   { id: 'airports', label: '공항', detail: 'Airports', symbol: '✈' },
-  { id: 'airspaces', label: '항공 구역', detail: 'Airspaces', symbol: '⬡' },
+  { id: 'airspaces', label: '관제 섹터', detail: 'ATC Sectors', symbol: '⬡' },
   { id: 'routes', label: 'IFR 항로', detail: 'ATS Routes', symbol: '⌁' },
   { id: 'waypoints', label: 'FIX / 웨이포인트', detail: 'Waypoints', symbol: '⊙' },
   { id: 'navaids', label: '항행 시설', detail: 'Navaids', symbol: '⬡' },
 ];
 
-// Airspaces remain a planned layer; ATS routes use ENR 3.1 and 3.2 coordinates.
+// Sector geometries are unverified historical AIP drafts; not for operational use.
 const navigationIcon = (type, size) => L.divIcon({
   className: 'aerofreq-nav-marker',
   html: `<span class="nav-marker nav-marker--${type}" style="width:${size}px;height:${size}px;${type.startsWith('fix') ? `font-size:${Math.round(size * 0.88)}px;` : ''}">${type === 'vor' ? '<svg class="vor-hex-svg" viewBox="0 0 64 64" aria-hidden="true"><polygon points="32,5 55,18 55,45 32,58 9,45 9,18" fill="none" stroke="currentColor" stroke-width="3"/><circle cx="32" cy="32" r="5" fill="currentColor"/></svg>' : (type === 'fix-compulsory' ? '▲' : '△')}</span>`,
@@ -77,9 +82,126 @@ function ResponsivePopupZoom({ onZoomChange }) {
 }
 
 // Clicking empty map space or closing an airway popup clears its highlight.
-function ClearAirwayOnMapClick({ onClear }) {
-  useMapEvents({ click: () => onClear() });
+function MapSelectionController({ onClear }) {
+  const map = useMapEvents({ click: (event) => {
+    // A sector polygon owns its click, including when the Leaflet map also receives it.
+    if (event.originalEvent?._aerofreqSectorClick) return;
+    map.closePopup();
+    onClear();
+  }});
   return null;
+}
+
+// Use the clicked location for a sector popup; never block the markers or routes above it.
+function SectorPolygons({ groups, selectedRef, onSelect, onClear }) {
+  const map = useMap();
+  // Track the actually OPEN sector popup; Leaflet keeps references to closed popups.
+  const activePopupRef = useRef(null);
+  useEffect(() => () => { activePopupRef.current = null; }, []);
+  const handleClick = (event, group) => {
+    // Leaflet can deliver the polygon and map click through separate handlers.
+    // The map click must never undo the sector toggle or selection.
+    if (event.originalEvent) event.originalEvent._aerofreqSectorClick = true;
+    L.DomEvent.stopPropagation(event.originalEvent);
+    const current = selectedRef.current;
+    const active = activePopupRef.current;
+    const sameOpenSector = active?.id === group.id && map.hasLayer(active.popup);
+    // When another map object is selected, clicking the airspace dismisses it only.
+    if (current && current.type !== 'sector') {
+      activePopupRef.current = null;
+      map.closePopup();
+      onClear();
+      return;
+    }
+    // Toggle against the real open popup (not Leaflet's stale map._popup).
+    // The selection ref is a fallback for a popup that was removed externally.
+    if (sameOpenSector || (current?.type === 'sector' && current.id === group.id)) {
+      activePopupRef.current = null;
+      map.closePopup();
+      onClear();
+      return;
+    }
+    // Switch to another sector without allowing the old popup's remove handler
+    // to clear the newly selected group.
+    activePopupRef.current = null;
+    map.closePopup();
+    onSelect(group.id);
+    const container = document.createElement('div');
+    container.className = 'sector-popup-card';
+
+    const eyebrow = document.createElement('div');
+    eyebrow.className = 'airport-popup-eyebrow';
+    eyebrow.textContent = 'ATC SECTOR INFORMATION';
+    container.appendChild(eyebrow);
+    const heading = document.createElement('div');
+    heading.className = 'airport-popup-name';
+    heading.textContent = `${group.name_ko} · ${group.name}`;
+    container.appendChild(heading);
+
+    const sortedSubsectors = [...group.subsectors].sort((a, b) => {
+      const score = (sub) => /\bhigh\b/i.test(sub.name) ? 0 : /\blow\b/i.test(sub.name) ? 2 : 1;
+      return score(a) - score(b);
+    });
+    for (const sub of sortedSubsectors) {
+      const section = document.createElement('div');
+      section.className = 'sector-popup-section';
+      const subname = document.createElement('strong');
+      subname.className = 'sector-popup-subname';
+      subname.textContent = sub.name;
+      section.appendChild(subname);
+      const alt = document.createElement('div');
+      alt.className = 'sector-popup-altitude';
+      alt.textContent = `${sub.lower_limit} – ${sub.upper_limit}`;
+      section.appendChild(alt);
+      const freqLabel = document.createElement('div');
+      freqLabel.className = 'sector-popup-freq-label';
+      freqLabel.textContent = 'PRIMARY FREQUENCY';
+      section.appendChild(freqLabel);
+      const freqList = document.createElement('div');
+      freqList.className = 'sector-popup-frequencies';
+      for (const freq of sub.primary_frequencies_mhz) {
+        const chip = document.createElement('span');
+        chip.className = 'sector-popup-freq';
+        const number = document.createElement('strong');
+        number.textContent = freq;
+        const unit = document.createElement('small');
+        unit.textContent = 'MHz';
+        chip.append(number, unit);
+        freqList.appendChild(chip);
+      }
+      section.appendChild(freqList);
+      if (sub.vertical_note) {
+        const note = document.createElement('small');
+        note.className = 'sector-popup-alt-note';
+        note.textContent = sub.vertical_note;
+        section.appendChild(note);
+      }
+      container.appendChild(section);
+    }
+    const warning = document.createElement('div');
+    warning.className = 'sector-popup-warning';
+    warning.textContent = '실제 항공 운항 및 관제 목적으로 사용하지 마십시오';
+    container.appendChild(warning);
+    const popup = L.popup({ maxWidth: 275, minWidth: 0, closeOnClick: false, className: 'aerofreq-airport-popup sector-leaflet-popup' })
+      .setLatLng(event.latlng).setContent(container);
+    activePopupRef.current = { id: group.id, popup };
+    popup.on('remove', () => {
+      // Only react when the exact popup that was open gets closed (X, Escape,
+      // another popup, or clicking elsewhere). An old popup must not clear
+      // a newer selection.
+      if (activePopupRef.current?.popup !== popup) return;
+      activePopupRef.current = null;
+      if (selectedRef.current?.type === 'sector' && selectedRef.current.id === group.id) onClear();
+    });
+    map.openPopup(popup);
+  };
+  return <Pane name="aerofreq-sector-pane" style={{ zIndex: 250 }}>
+    {groups.flatMap((group) => group.polygons_latlon.map((points, i) => (
+      <Polygon key={`${group.id}-${i}`} positions={points}
+        pathOptions={{ color: group.color, weight: 2, opacity: 0.85, fillColor: group.color, fillOpacity: 0.15, bubblingMouseEvents: false }}
+        eventHandlers={{ click: (event) => handleClick(event, group) }} />
+    )))}
+  </Pane>;
 }
 
 // Labels are spaced in screen pixels, not degrees, so they adapt to map zoom.
@@ -208,7 +330,17 @@ function App() {
   const [showAllFrequencies, setShowAllFrequencies] = useState(false);
   const [frequencyView, setFrequencyView] = useState('group');
   const [expandedServices, setExpandedServices] = useState([]);
-  const [altitude, setAltitude] = useState('all');
+  const [selectedSector, setSelectedSector] = useState(null);
+  // The MDL geometry is bundled locally at build time. No browser network call.
+  // Until a validated GeoJSON is imported, retain the existing sector edges.
+  const sectorGroups = useMemo(() => {
+    try {
+      return refineNorthernSectorGroups(sectorData.groups, mdlData);
+    } catch {
+      return sectorData.groups;
+    }
+  }, []);
+  const selectedMapItemRef = useRef(null);
   const [sidebarOpen, setSidebarOpen] = useState(false);
   const [mobileDetailsOpen, setMobileDetailsOpen] = useState(false);
   const [desktopDetailsOpen, setDesktopDetailsOpen] = useState(false);
@@ -316,6 +448,20 @@ function App() {
     );
   }, [search, validAirports]);
 
+  const clearMapSelection = () => {
+    selectedMapItemRef.current = null;
+    setSelectedAirway(null);
+    setSelectedSector(null);
+    setSelectedIcao(null);
+    setDesktopDetailsOpen(false);
+    setMobileDetailsOpen(false);
+  };
+  const selectMapItem = (type, id) => {
+    selectedMapItemRef.current = { type, id };
+    setSelectedSector(null);
+    if (type !== 'route') setSelectedAirway(null);
+  };
+
   const toggleLayer = (id) => {
     setActiveLayers((current) =>
       current.includes(id)
@@ -325,6 +471,7 @@ function App() {
   };
 
   const selectAirport = (airport, openMobile = true) => {
+    selectMapItem('airport', airport.icao);
     setSelectedIcao(airport.icao);
     setShowAllFrequencies(false);
     setExpandedServices([]);
@@ -343,6 +490,7 @@ function App() {
     setSheetClosing(false);
     setMobileDetailsOpen(false);
     setDesktopDetailsOpen(false);
+    selectedMapItemRef.current = null;
     setSelectedIcao(null);
     setShowAllFrequencies(false);
     setExpandedServices([]);
@@ -411,7 +559,7 @@ function App() {
         </div>
 
         <div className="topbar-right">
-          <span className="version-label">v1.2.0</span>
+          <span className="version-label">v1.3.0</span>
           <div className="topbar-coordinate">
             36°30′N · 127°30′E
           </div>
@@ -518,60 +666,11 @@ function App() {
             })}
           </div>
 
-          <div className="sidebar-divider" />
-
-          <div className="section-heading">
-            <span>ALTITUDE FILTER</span>
-            <span className="section-count">FT</span>
-          </div>
-
-          <div className="altitude-options">
-            {[
-              { value: 'all', label: '전체 고도', sub: 'ALL LEVELS' },
-              { value: 'low', label: '저고도', sub: 'LOW LEVEL' },
-              { value: 'high', label: '고고도', sub: 'HIGH LEVEL' },
-            ].map((option) => (
-              <button
-                key={option.value}
-                className={`altitude-option ${
-                  altitude === option.value
-                    ? 'altitude-selected'
-                    : ''
-                }`}
-                onClick={() => setAltitude(option.value)}
-              >
-                <span className="altitude-radio">
-                  {altitude === option.value && <span />}
-                </span>
-                <span>
-                  <span className="altitude-label">
-                    {option.label}
-                  </span>
-                  <span className="altitude-sub">
-                    {option.sub}
-                  </span>
-                </span>
-              </button>
-            ))}
-          </div>
-
           <div className="sidebar-spacer" />
-
-          <div className="data-status">
-            <div className="data-status-icon">i</div>
-            <div>
-              <div className="data-status-title">
-                공항 데이터 연결됨
-              </div>
-              <div className="data-status-text">
-                공항 {validAirports.length}곳 · 주파수 {frequencies.length}개 연결됨
-              </div>
-            </div>
-          </div>
 
           <div className="sidebar-footer">
             <span>DATA-DRIVEN AVIATION MAP</span>
-            <span>v1.2.0</span>
+            <span>v1.3.0</span>
           </div>
         </aside>
 
@@ -592,9 +691,15 @@ function App() {
 
             <ZoomControl position="bottomright" />
             <ResponsivePopupZoom onZoomChange={setMapZoom} />
-            <ClearAirwayOnMapClick onClear={() => setSelectedAirway(null)} />
+            <MapSelectionController onClear={clearMapSelection} />
 
             <MoveToAirport airport={selectedAirport} />
+            {activeLayers.includes('airspaces') && <SectorPolygons
+              groups={sectorGroups}
+              selectedRef={selectedMapItemRef}
+              onSelect={(id) => { selectedMapItemRef.current = { type: 'sector', id }; setSelectedSector(id); }}
+              onClear={clearMapSelection}
+            />}
 
             {activeLayers.includes('airports') &&
               filteredAirports.map((airport) => (
@@ -606,6 +711,7 @@ function App() {
                   ]}
                   icon={airportIcon}
                   eventHandlers={{
+                    popupopen: () => selectMapItem('airport', airport.icao),
                     click: (event) => {
                       if (window.matchMedia('(min-width: 769px)').matches) {
                         selectAirport(airport, false);
@@ -640,8 +746,9 @@ function App() {
                   color: selectedAirway === route.id ? '#ffcc73' : route.type === 'rnav' ? '#69b9ef' : '#b39af6',
                   weight: selectedAirway === route.id ? Math.max(2.2, Math.min(4, 2.6 + (mapZoom - 8) * 0.3)) : Math.max(0.85, Math.min(2.4, 1.1 + (mapZoom - 6) * 0.26)),
                   opacity: selectedAirway === route.id ? 0.95 : 0.62,
+                  bubblingMouseEvents: false,
                 }}
-                eventHandlers={{ click: () => setSelectedAirway(route.id), popupclose: () => setSelectedAirway(null) }}
+                eventHandlers={{ click: () => { selectMapItem('route', route.id); setSelectedAirway(route.id); }, popupopen: () => { selectMapItem('route', route.id); setSelectedAirway(route.id); }, popupclose: () => { setSelectedAirway(null); if (selectedMapItemRef.current?.type === 'route' && selectedMapItemRef.current.id === route.id) selectedMapItemRef.current = null; } }}
               >
                 <Tooltip sticky direction="top" opacity={0.95}>
                   {route.id} · {route.type === 'rnav' ? 'RNAV' : 'Conventional'}
@@ -652,14 +759,14 @@ function App() {
                     <div className="airport-popup-name">{route.id}</div>
                     <div className="airport-popup-english">{route.points.length}개 경유 지점 · {route.source}</div>
                     <div className="airway-point-list">{route.points.map((point) => point.id).join(' → ')}</div>
-                    <div className="airway-popup-notice">표시된 선은 경유 지점 간 연결선입니다. 고도·방향·시간별 제한은 원문 AIP를 확인하세요. 운항용으로 사용할 수 없습니다.</div>
+                    <div className="airway-popup-notice">실제 항공 운항 및 관제 목적으로 사용하지 마십시오</div>
                   </div>
                 </Popup>
               </Polyline>
             ))}
             {activeLayers.includes('routes') && <AirwayLabels routes={validAirways} zoom={mapZoom} />}
             {activeLayers.includes('navaids') && validVors.map((vor) => (
-              <Marker key={`vor-${vor.id}`} position={[Number(vor.latitude), Number(vor.longitude)]} icon={vorIcon}>
+              <Marker key={`vor-${vor.id}`} position={[Number(vor.latitude), Number(vor.longitude)]} icon={vorIcon} eventHandlers={{ popupopen: () => selectMapItem('vor', vor.id) }}>
                 <Popup className="aerofreq-airport-popup aerofreq-navigation-popup" maxWidth={190} minWidth={190}>
                   <div className="popup-zoom-sizing" style={{ '--popup-scale': Math.max(0.78, Math.min(1, 0.78 + (mapZoom - 5) * 0.055)) }}>
                     <div className="airport-popup-card">
@@ -676,7 +783,7 @@ function App() {
               </Marker>
             ))}
             {activeLayers.includes('waypoints') && validFixes.map((fix) => (
-              <Marker key={`fix-${fix.id}`} position={[Number(fix.latitude), Number(fix.longitude)]} icon={fix.reporting_type === 'compulsory' ? fixIcons.compulsory : fixIcons.on_request}>
+              <Marker key={`fix-${fix.id}`} position={[Number(fix.latitude), Number(fix.longitude)]} icon={fix.reporting_type === 'compulsory' ? fixIcons.compulsory : fixIcons.on_request} eventHandlers={{ popupopen: () => selectMapItem('fix', fix.id) }}>
                 <Popup className="aerofreq-airport-popup aerofreq-navigation-popup" maxWidth={190} minWidth={190}>
                   <div className="popup-zoom-sizing" style={{ '--popup-scale': Math.max(0.78, Math.min(1, 0.78 + (mapZoom - 5) * 0.055)) }}>
                     <div className="airport-popup-card">
@@ -867,8 +974,7 @@ function App() {
                 )}
 
                 <p className="frequency-disclaimer">
-                  데이터 검증 진행 중 · 실제 항공 운항 및 관제 목적으로
-                  사용하지 마세요.
+                  실제 항공 운항 및 관제 목적으로 사용하지 마십시오
                 </p>
               </div>
               <button
@@ -909,14 +1015,8 @@ function App() {
               <strong>{activeLayers.length}</strong>
             </div>
             <div className="detail-stat">
-              <span>고도 필터</span>
-              <strong>
-                {altitude === 'all'
-                  ? '전체'
-                  : altitude === 'low'
-                    ? '저고도'
-                    : '고고도'}
-              </strong>
+              <span>관제 섹터</span>
+              <strong>{sectorData.groups.length}개</strong>
             </div>
           </div>
         </aside>
